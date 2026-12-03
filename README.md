@@ -11,9 +11,13 @@ Ansible 2.1+
 Role Variables
 --------------
 
-Set variable sysctl_settings  
-Example:
+`sysctl_settings_default` — базовые параметры.
+`sysctl_settings` — переопределения (имеют приоритет).
+
+Пример:
 ```yml
+sysctl_settings_default:
+  net.ipv4.ip_forward: 0
 sysctl_settings:
   net.ipv4.ip_forward: 1
 ```

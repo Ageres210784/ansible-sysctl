@@ -21,6 +21,10 @@
     - ansible_distribution_major_version >= '7'
     - ansible_os_family == 'RedHat'
 
+- name: Merge sysctl settings
+  set_fact:
+    sysctl_settings_merged: "{{ sysctl_settings_default | combine(sysctl_settings) }}"
+
 - name: Get sysctl config from host
   shell: sysctl -p
   register: sysctl_list
@@ -30,14 +34,14 @@
   set_fact:
     sysctl_configs_list: "{{ sysctl_configs_list | default([]) + [ (item|split(' = '))[0] ] }}"
   with_items: "{{ sysctl_list.stdout_lines }}"
-  
+
 - name: Clear config
   sysctl:
     name: "{{ item }}"
     sysctl_set: "{{ sysctl_set }}"
     state: absent
     reload: "{{ sysctl_reload }}"
-  with_items: "{{ sysctl_configs_list | default([]) | difference(sysctl_settings.keys()) }}"
+  with_items: "{{ sysctl_configs_list | default([]) | difference(sysctl_settings_merged.keys()) }}"
 
 - name: Apply sysctl settings.
   sysctl:
@@ -46,4 +50,4 @@
     sysctl_set: "{{ sysctl_set }}"
     state: present
     reload: "{{ sysctl_reload }}"
-  with_dict: "{{ sysctl_settings }}"
+  with_dict: "{{ sysctl_settings_merged }}"
